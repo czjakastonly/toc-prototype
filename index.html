@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TOC - Test Guide | Stonly</title>
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { font-family: inherit; cursor: pointer; }
+    input  { font-family: inherit; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background: #fff;
+      color: #474459;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ──────────────────────────────────────────
+       HEADER
+    ────────────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      height: 80px;
+      padding: 0 24px;
+      background: #fff;
+      border-bottom: 1px solid #E2E2E6;
+      flex-shrink: 0;
+    }
+
+    /* Left: back arrow + title + breadcrumb */
+    .header-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      border: none;
+      padding: 0;
+      margin-top: 4px;
+      color: #E61168;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: opacity 0.12s;
+    }
+    .back-btn:hover { opacity: 0.65; }
+
+    .header-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .header-title {
+      font-size: 16px;
+      font-weight: 400;
+      color: #1C1A24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: 0;
+      line-height: 24px;
+    }
+
+    .header-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .crumb {
+      font-size: 13px;
+      color: #706D84;
+      white-space: nowrap;
+      line-height: 20px;
+      text-decoration: none;
+    }
+    .crumb:hover { color: #474459; }
+
+    .crumb-sep {
+      font-size: 13px;
+      color: #706D84;
+      line-height: 20px;
+      user-select: none;
+    }
+
+    /* Right: search + links */
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      flex-shrink: 0;
+    }
+
+    .header-search {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid #C1C0CB;
+      border-radius: 999px;
+      padding: 7px 14px;
+      background: #fff;
+      width: 252px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .header-search:focus-within {
+      border-color: #5A8BE8;
+      box-shadow: 0 0 0 2px rgba(90,139,232,0.16);
+    }
+
+    .header-search svg { flex-shrink: 0; }
+
+    .header-search input {
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: #1C1A24;
+      outline: none;
+      width: 100%;
+      line-height: 20px;
+    }
+    .header-search input::placeholder { color: #848296; }
+
+    .header-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .header-link {
+      font-size: 14px;
+      color: #474459;
+      text-decoration: none;
+      white-space: nowrap;
+      line-height: 20px;
+      transition: color 0.12s;
+    }
+    .header-link:hover { color: #1C1A24; }
+
+    /* ──────────────────────────────────────────
+       PROGRESS BAR
+    ────────────────────────────────────────── */
+    .progress-track {
+      height: 4px;
+      background: #E2E2E6;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 57%;
+      background: #2C9F72;
+      border-radius: 0 2px 2px 0;
+      position: relative;
+    }
+
+    .progress-badge {
+      position: absolute;
+      right: -1px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: #217E5A;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 10px;
+      white-space: nowrap;
+      line-height: 14px;
+    }
+
+    /* ──────────────────────────────────────────
+       MAIN LAYOUT
+    ────────────────────────────────────────── */
+    .main {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ──────────────────────────────────────────
+       TOC PANEL
+    ────────────────────────────────────────── */
+    .toc-panel {
+      width: 336px;
+      flex-shrink: 0;
+      border-right: 1px solid #E2E2E6;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    /* Fixed top: toggle + search */
+    .toc-fixed-top {
+      padding: 28px 24px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      flex-shrink: 0;
+    }
+
+    /* Toggle button */
+    .toc-toggle {
+      display: flex;
+      width: 100%;
+    }
+
+    .toc-tab {
+      flex: 1;
+      padding: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #706D84;
+      background: #fff;
+      border: 1px solid #C1C0CB;
+      cursor: pointer;
+      text-align: center;
+      line-height: 20px;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+    .toc-tab:first-child {
+      border-radius: 24px 0 0 24px;
+      border-right: none;
+    }
+    .toc-tab:last-child {
+      border-radius: 0 24px 24px 0;
+    }
+    .toc-tab--active {
+      background: #F7F7F9;
+      color: #474459;
+    }
+
+    /* Search row */
+    .toc-search-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .toc-search-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .toc-search-icon { flex-shrink: 0; }
+    .toc-search-placeholder {
+      font-size: 14px;
+      color: #706D84;
+      line-height: 20px;
+    }
+
+    /* Expand / Collapse all buttons */
+    .toc-search-right {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .toc-action-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toc-icon-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      background: none;
+      border: none;
+      padding: 2px;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background 0.12s;
+    }
+    .toc-icon-btn:hover { background: rgba(112,109,132,0.1); }
+    .toc-icon-btn svg { display: block; }
+    .toc-icon-btn path { fill: #706D84; transition: fill 0.12s; }
+    .toc-icon-btn:hover path { fill: #474459; }
+
+    /* Toggle state: expanded → show collapse icon; collapsed → show expand icon */
+    #btn-toggle-all[data-expanded="true"]  .icon-expand  { display: none; }
+    #btn-toggle-all[data-expanded="false"] .icon-collapse { display: none; }
+
+    /* Tooltip */
+    .toc-tooltip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1C1A24;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 16px;
+      padding: 8px 12px;
+      border-radius: 4px;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s;
+      z-index: 100;
+    }
+    .toc-tooltip::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 6px;
+      background: #1C1A24;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    .toc-action-wrapper:hover .toc-tooltip { opacity: 1; }
+
+    /* Tree list */
+    .toc-tree {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px 0 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Tree items ── */
+    .toc-item {
+      display: flex;
+      align-items: flex-start;
+      padding: 8px 16px 8px 12px;
+      border-radius: 4px;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    /* Root-step children */
+    .toc-item--nested { padding-left: 32px; }
+    .toc-item--hl     { padding-left: 56px; }
+    .toc-item--hm     { padding-left: 72px; }
+
+    /* Inner condition step (step nested inside a root step) */
+    .toc-item--step-inner { padding-left: 32px; }
+
+    /* Inner-step children */
+    .toc-item--nested-inner { padding-left: 52px; }
+    .toc-item--hl-inner     { padding-left: 72px; }
+    .toc-item--hm-inner     { padding-left: 88px; }
+
+    /* Inner-step hover / active — same rules as root nested */
+    .toc-item--nested-inner:hover .toc-nested-bullet { color: #217E5A; }
+    .toc-item--nested-inner.toc-item--active .toc-nested-bullet { color: #217E5A; }
+    .toc-item--nested-inner.toc-item--active .toc-item-text    { color: #474459; }
+    .toc-item--hl-inner.toc-item--active .toc-item-text,
+    .toc-item--hm-inner.toc-item--active .toc-item-text { color: #474459; }
+
+    /* Branch node (Y-icon decision point inside a root step) */
+    .toc-item--branch-node { padding-left: 32px; }
+    .toc-item--branch-node:hover .toc-guide-icon { fill: #2C9F72; }
+    .toc-item--branch-node:hover .toc-item-text  { color: #1C1A24; }
+    .toc-item--branch-node.toc-item--active { background: rgba(211,213,218,0.2); }
+    .toc-item--branch-node.toc-item--active .toc-guide-icon { fill: #2C9F72; }
+    .toc-item--branch-node.toc-item--active .toc-item-text  { color: #1C1A24; }
+
+    /* Step-branch: triangle sub-step inside a branch scenario */
+    .toc-item--step-branch { padding-left: 44px; }
+
+    /* Step-branch children */
+    .toc-item--nested-branch { padding-left: 60px; }
+    .toc-item--hl-branch     { padding-left: 76px; }
+    .toc-item--hm-branch     { padding-left: 92px; }
+
+    /* Branch child hover / active */
+    .toc-item--nested-branch:hover .toc-nested-bullet { color: #217E5A; }
+    .toc-item--nested-branch.toc-item--active .toc-nested-bullet { color: #217E5A; }
+    .toc-item--nested-branch.toc-item--active .toc-item-text    { color: #474459; }
+    .toc-item--hl-branch.toc-item--active .toc-item-text,
+    .toc-item--hm-branch.toc-item--active .toc-item-text { color: #474459; }
+
+    /* Step name: clickable for expand/collapse, but no hover bg/colour */
+    .toc-item--step { cursor: pointer; }
+
+    /* Guide title — hover: green icon + darker text, no bg */
+    .toc-item--guide:hover .toc-guide-icon { fill: #2C9F72; }
+    .toc-item--guide:hover .toc-item-text  { color: #1C1A24; }
+
+    /* Nested item — hover: green bullet only, no text change, no bg */
+    .toc-item--nested:hover .toc-nested-bullet { color: #217E5A; }
+
+    /* Active state — grey background */
+    .toc-item--active { background: rgba(211,213,218,0.2); }
+
+    /* Guide title active */
+    .toc-item--guide.toc-item--active .toc-guide-icon { fill: #2C9F72; }
+    .toc-item--guide.toc-item--active .toc-item-text  { color: #1C1A24; }
+
+    /* Nested item active */
+    .toc-item--nested.toc-item--active .toc-nested-bullet { color: #217E5A; }
+    .toc-item--nested.toc-item--active .toc-item-text     { color: #474459; }
+
+    /* HL / HM — same states as nested, no icon to highlight on hover */
+    .toc-item--hl.toc-item--active,
+    .toc-item--hm.toc-item--active { background: rgba(211,213,218,0.2); }
+    .toc-item--hl.toc-item--active .toc-item-text,
+    .toc-item--hm.toc-item--active .toc-item-text { color: #474459; }
+
+    /* Step name active — NO background, green triangle only */
+    .toc-item--step.toc-item--active { background: none; }
+    .toc-item--step.toc-item--active .toc-triangle-icon { fill: #2C9F72; }
+
+    /* Triangle icon container — 12×12 per Figma spec.
+       Two-class selector beats .toc-item-icon alone so order in the sheet
+       doesn't matter and padding-top/align-items stay correct. */
+    .toc-item-icon.toc-item-icon--triangle {
+      width: 12px;
+      align-items: center;
+      justify-content: center;
+      padding-top: 0;
+    }
+
+    /* Triangle rotates when step is collapsed */
+    .toc-item-icon--triangle svg { transition: transform 0.2s ease; }
+    .toc-item--step.toc-item--collapsed .toc-item-icon--triangle svg {
+      transform: rotate(-90deg);
+    }
+
+    /* Leading icon container (guide title) */
+    .toc-item-icon {
+      width: 16px;
+      height: 20px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: flex-start;
+      padding-top: 2px;
+    }
+
+    /* Guide icon fill — base grey, overridden by hover/active */
+    .toc-guide-icon {
+      fill: #706D84;
+      transition: fill 0.12s;
+    }
+
+    /* Triangle fill — base light grey, active = green */
+    .toc-triangle-icon {
+      fill: #C1C0CB;
+      transition: fill 0.12s;
+    }
+
+    /* Item text */
+    .toc-item-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: #706D84;
+      line-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+      transition: color 0.12s;
+    }
+    .toc-item-text--step { color: #8b8e95; }
+
+    /* Nested bullet */
+    .toc-nested-bullet {
+      width: 16px;
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: #474459;
+      line-height: 20px;
+      text-align: center;
+      transition: color 0.12s;
+    }
+
+    /* ──────────────────────────────────────────
+       CONTENT AREA
+    ────────────────────────────────────────── */
+    .content-area {
+      flex: 1;
+      background: #fff;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .content-panel {
+      display: none;
+      padding: 48px 64px;
+      max-width: 760px;
+    }
+    .content-panel--active { display: block; }
+
+    .content-h1 {
+      font-size: 36px;
+      font-weight: 300;
+      color: #1C1A24;
+      line-height: 1.25;
+      margin-bottom: 28px;
+    }
+    .content-hl {
+      font-size: 26px;
+      font-weight: 400;
+      color: #1C1A24;
+      line-height: 1.3;
+      margin-bottom: 8px;
+      margin-top: 24px;
+    }
+    .content-hm {
+      font-size: 18px;
+      font-weight: 400;
+      color: #1C1A24;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+    .content-hm--bold {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1C1A24;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+    .content-p {
+      font-size: 16px;
+      line-height: 1.65;
+      color: #474459;
+      margin-bottom: 16px;
+    }
+    .content-choices {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    .choice-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 11px 28px;
+      border-radius: 999px;
+      border: 1.5px solid #E61168;
+      background: transparent;
+      color: #E61168;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+    .choice-btn:hover {
+      background: #E61168;
+      color: #fff;
+    }
+    .content-back {
+      margin-top: 32px;
+    }
+    .content-back-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid #C1C0CB;
+      background: #fff;
+      color: #706D84;
+      cursor: pointer;
+      transition: border-color 0.12s, background 0.12s;
+    }
+    .content-back-btn:hover {
+      border-color: #848296;
+      background: #F7F7F9;
+    }
+
+    /* ──────────────────────────────────────────
+       BOTTOM BAR
+    ────────────────────────────────────────── */
+    .bottom-bar {
+      height: 48px;
+      border-top: 1px solid #E2E2E6;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 6px;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .bottom-spacer { flex: 1; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1.5px solid #C1C0CB;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #706D84;
+      transition: background 0.12s, border-color 0.12s;
+      flex-shrink: 0;
+    }
+    .icon-btn:hover {
+      background: #F7F7F9;
+      border-color: #848296;
+    }
+    .icon-btn svg { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       HEADER
+  ═══════════════════════════════════════ -->
+  <header class="header">
+
+    <!-- Left: back arrow + title + breadcrumb -->
+    <div class="header-left">
+      <button class="back-btn" title="Back" aria-label="Go back">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M10 13L5 8L10 3" stroke="#E61168" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <div class="header-text">
+        <span class="header-title">TOC - Test Guide</span>
+        <nav class="header-breadcrumb" aria-label="Breadcrumb">
+          <a class="crumb" href="#">Stonly Help Center</a>
+          <span class="crumb-sep" aria-hidden="true">&gt;</span>
+          <a class="crumb" href="#">Guides &amp; Walkthroughs</a>
+          <span class="crumb-sep" aria-hidden="true">&gt;</span>
+          <a class="crumb" href="#">Table of Contents</a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Right: search + links -->
+    <div class="header-right">
+      <div class="header-search">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true" flex-shrink="0">
+          <circle cx="5.8" cy="5.8" r="4.3" stroke="#848296" stroke-width="1.4"/>
+          <path d="M9.2 9.2L12.2 12.2" stroke="#848296" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+        <input type="search" placeholder="Search for guides or ask…" aria-label="Search for guides">
+      </div>
+      <nav class="header-links" aria-label="External links">
+        <a class="header-link" href="#">Go to stonly.com</a>
+        <a class="header-link" href="#">Stonly status</a>
+        <a class="header-link" href="#">Get help</a>
+      </nav>
+    </div>
+
+  </header>
+
+
+  <!-- ═══════════════════════════════════════
+       PROGRESS BAR
+  ═══════════════════════════════════════ -->
+  <div class="progress-track" role="progressbar" aria-valuenow="57" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-fill">
+      <span class="progress-badge">57%</span>
+    </div>
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       MAIN
+  ═══════════════════════════════════════ -->
+  <div class="main">
+
+    <!-- TOC PANEL -->
+    <nav class="toc-panel" aria-label="Table of contents">
+
+      <!-- Fixed top: toggle + search -->
+      <div class="toc-fixed-top">
+
+        <!-- Toggle button -->
+        <div class="toc-toggle" role="group" aria-label="View mode">
+          <button class="toc-tab toc-tab--active" aria-pressed="true">Tree view</button>
+          <button class="toc-tab" aria-pressed="false">Flowchart view</button>
+        </div>
+
+        <!-- Search row (flat, no border) -->
+        <div class="toc-search-row">
+          <div class="toc-search-left">
+            <svg class="toc-search-icon" width="16" height="16" viewBox="0 0 15.5 15.742" fill="none" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M7.59857 2.59868C6.13386 4.06278 6.13386 6.43728 7.59857 7.90139C9.06326 9.36623 11.4375 9.36623 12.9016 7.90125C14.3661 6.43728 14.3661 4.06278 12.9013 2.59854C11.4375 1.13384 9.06326 1.13384 7.59857 2.59868ZM13.962 1.53794C16.0127 3.58774 16.0127 6.91233 13.9623 8.96186C11.9127 11.0127 8.58839 11.0127 6.53799 8.96213C4.48736 6.91235 4.48734 3.58782 6.53792 1.538C8.58846 -0.512668 11.9127 -0.512645 13.962 1.53794ZM4.46273 10.2196C4.75566 9.92678 5.23053 9.92684 5.52339 10.2198C5.81625 10.5127 5.8162 10.9876 5.52327 11.2804L1.28027 15.5224C0.98734 15.8153 0.512466 15.8152 0.219607 15.5223C-0.0732513 15.2294 -0.0731953 14.7545 0.219732 14.4616L4.46273 10.2196Z" fill="#706D84"/>
+            </svg>
+            <span class="toc-search-placeholder">Search in guide</span>
+          </div>
+          <div class="toc-search-right">
+
+            <!-- Toggle expand / collapse all -->
+            <div class="toc-action-wrapper">
+              <button class="toc-icon-btn" id="btn-toggle-all" aria-label="Collapse all" data-expanded="true">
+                <!-- Collapse icon: visible when tree is expanded -->
+                <svg class="icon-collapse" width="8" height="11" viewBox="0 0 7.50007 10.5002" fill="none" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M4.19623 6.1471L4.28033 6.2198L7.28033 9.2198C7.41421 9.35364 7.49252 9.53317 7.49955 9.72235C7.50658 9.91153 7.4418 10.0964 7.31822 10.2398C7.19464 10.3832 7.0214 10.4746 6.83326 10.4956C6.64511 10.5166 6.45599 10.4656 6.30383 10.353L6.21973 10.2804L3.75003 7.8111L1.28033 10.2804C1.15324 10.4074 0.984771 10.4847 0.805562 10.498C0.626352 10.5113 0.448313 10.4599 0.303833 10.353L0.219733 10.2804C0.0926817 10.1533 0.0154714 9.98483 0.00214767 9.80562C-0.0111761 9.62641 0.0402721 9.44837 0.147133 9.30389L0.219733 9.2198L3.21973 6.2198C3.34682 6.09274 3.5153 6.01553 3.69451 6.00221C3.87371 5.98889 4.05175 6.04033 4.19623 6.1472V6.1471ZM7.19623 0.147095L7.28033 0.219795C7.40739 0.346884 7.4846 0.515357 7.49792 0.694567C7.51124 0.873777 7.45979 1.05182 7.35293 1.1963L7.28033 1.2804L4.28033 4.2804C4.15324 4.40745 3.98477 4.48466 3.80556 4.49798C3.62635 4.5113 3.44831 4.45986 3.30383 4.353L3.21973 4.2804L0.219733 1.2804C0.0858542 1.14655 0.00754474 0.967023 0.000517367 0.777843C-0.00651 0.588662 0.0582648 0.403822 0.181845 0.260412C0.305425 0.117001 0.478666 0.0256288 0.666809 0.00463015C0.854952 -0.0163685 1.04408 0.0345594 1.19623 0.147195L1.28033 0.219795L3.75003 2.6891L6.21973 0.219795C6.34682 0.0927437 6.5153 0.015533 6.69451 0.00220925C6.87372 -0.0111145 7.05175 0.040334 7.19623 0.147195V0.147095Z"/>
+                </svg>
+                <!-- Expand icon: visible when tree is collapsed -->
+                <svg class="icon-expand" width="8" height="12" viewBox="0 0 7.50007 11.4999" fill="none" aria-hidden="true">
+                  <path fill-rule="evenodd" clip-rule="evenodd" d="M7.19623 7.14695L7.28033 7.21965C7.40739 7.34674 7.4846 7.51521 7.49792 7.69442C7.51124 7.87363 7.45979 8.05167 7.35293 8.19615L7.28033 8.28025L4.28033 11.2803C4.15324 11.4073 3.98477 11.4845 3.80556 11.4978C3.62635 11.5112 3.44831 11.4597 3.30383 11.3529L3.21973 11.2803L0.219733 8.28025C0.0858542 8.1464 0.00754474 7.96688 0.000517367 7.7777C-0.00651 7.58852 0.0582648 7.40368 0.181845 7.26027C0.305425 7.11686 0.478666 7.02549 0.666809 7.00449C0.854952 6.98349 1.04408 7.03442 1.19623 7.14705L1.28033 7.21965L3.75003 9.68895L6.21973 7.21965C6.34682 7.0926 6.5153 7.01539 6.69451 7.00207C6.87372 6.98874 7.05175 7.04019 7.19623 7.14705V7.14695ZM4.19623 0.146952L4.28033 0.219652L7.28033 3.21965C7.41421 3.3535 7.49252 3.53302 7.49955 3.7222C7.50658 3.91138 7.4418 4.09622 7.31822 4.23964C7.19464 4.38305 7.0214 4.47442 6.83326 4.49542C6.64511 4.51642 6.45599 4.46549 6.30383 4.35285L6.21973 4.28025L3.75003 1.81095L1.28033 4.28025C1.15324 4.4073 0.984771 4.48451 0.805562 4.49784C0.626352 4.51116 0.448313 4.45971 0.303833 4.35285L0.219733 4.28025C0.0926817 4.15316 0.0154714 3.98469 0.00214767 3.80548C-0.0111761 3.62627 0.0402721 3.44823 0.147133 3.30375L0.219733 3.21965L3.21973 0.219652C3.34682 0.0926003 3.5153 0.0153896 3.69451 0.00206583C3.87371 -0.0112579 4.05175 0.0401905 4.19623 0.147052V0.146952Z"/>
+                </svg>
+              </button>
+              <div class="toc-tooltip" id="toggle-tooltip">Collapse all</div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Scrollable tree items -->
+      <div class="toc-tree" role="list">
+
+        <!-- ── Guide title ── -->
+        <div class="toc-item toc-item--guide toc-item--active" role="listitem" data-panel="panel-overview">
+          <span class="toc-item-icon">
+            <svg width="13" height="13" viewBox="0 0 12.5 12.5" fill="none" aria-hidden="true">
+              <path class="toc-guide-icon" fill-rule="evenodd" clip-rule="evenodd" d="M7 6.56066V11.75C7 12.1642 6.66421 12.5 6.25 12.5C5.83579 12.5 5.5 12.1642 5.5 11.75V6.56066L1.5 2.56066V3.75C1.5 4.16421 1.16421 4.5 0.75 4.5C0.335786 4.5 0 4.16421 0 3.75V0.75C0 0.335786 0.335786 0 0.75 0H3.75C4.16421 0 4.5 0.335786 4.5 0.75C4.5 1.16421 4.16421 1.5 3.75 1.5H2.56066L6.25 5.18934L9.93934 1.5H8.75C8.33579 1.5 8 1.16421 8 0.75C8 0.335786 8.33579 0 8.75 0H11.75C12.1642 0 12.5 0.335786 12.5 0.75V3.75C12.5 4.16421 12.1642 4.5 11.75 4.5C11.3358 4.5 11 4.16421 11 3.75V2.56066L7 6.56066Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text">Getting Started with Stonly</span>
+        </div>
+
+        <!-- ── Step 1: Create Your Guide (expanded) ── -->
+        <div class="toc-item toc-item--step" role="listitem" data-panel="panel-step1-choose">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Create Your Guide</span>
+        </div>
+        <!-- bullet 1: Choose a guide type — its HL/HM sub-headings share the same panel -->
+        <div class="toc-item toc-item--nested" role="listitem" data-panel="panel-step1-choose">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Choose a guide type</span>
+        </div>
+        <div class="toc-item toc-item--hl" role="listitem" data-panel="panel-step1-choose">
+          <span class="toc-item-text">Available Templates</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" data-panel="panel-step1-choose">
+          <span class="toc-item-text">Step-by-step walkthrough</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" data-panel="panel-step1-choose">
+          <span class="toc-item-text">Decision tree</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" data-panel="panel-step1-choose">
+          <span class="toc-item-text">FAQ format</span>
+        </div>
+        <!-- bullet 2: Name and describe your guide -->
+        <div class="toc-item toc-item--nested" role="listitem" data-panel="panel-step1-name">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Name and describe your guide</span>
+        </div>
+        <!-- bullet 3: Save and continue -->
+        <div class="toc-item toc-item--nested" role="listitem" data-panel="panel-step1-save">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Save and continue</span>
+        </div>
+
+        <!-- ── Step 2: Build Your Content (collapsed, branch node scenario) ── -->
+        <div class="toc-item toc-item--step toc-item--collapsed" role="listitem" data-panel="panel-step2-decision">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Build Your Content</span>
+        </div>
+        <!-- Branch node: decision point (shown when step 2 is expanded) -->
+        <div class="toc-item toc-item--branch-node" role="listitem" style="display:none" data-panel="panel-step2-decision">
+          <span class="toc-item-icon">
+            <svg width="13" height="13" viewBox="0 0 12.5 12.5" fill="none" aria-hidden="true">
+              <path class="toc-guide-icon" fill-rule="evenodd" clip-rule="evenodd" d="M7 6.56066V11.75C7 12.1642 6.66421 12.5 6.25 12.5C5.83579 12.5 5.5 12.1642 5.5 11.75V6.56066L1.5 2.56066V3.75C1.5 4.16421 1.16421 4.5 0.75 4.5C0.335786 4.5 0 4.16421 0 3.75V0.75C0 0.335786 0.335786 0 0.75 0H3.75C4.16421 0 4.5 0.335786 4.5 0.75C4.5 1.16421 4.16421 1.5 3.75 1.5H2.56066L6.25 5.18934L9.93934 1.5H8.75C8.33579 1.5 8 1.16421 8 0.75C8 0.335786 8.33579 0 8.75 0H11.75C12.1642 0 12.5 0.335786 12.5 0.75V3.75C12.5 4.16421 12.1642 4.5 11.75 4.5C11.3358 4.5 11 4.16421 11 3.75V2.56066L7 6.56066Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text">How do you want to build?</span>
+        </div>
+        <!-- Step-branch A: Add Steps & Text (collapsed, child of step 2) -->
+        <div class="toc-item toc-item--step toc-item--step-branch toc-item--collapsed" role="listitem" style="display:none" data-panel="panel-step2-branch-a">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Add Steps &amp; Text</span>
+        </div>
+        <div class="toc-item toc-item--nested-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-a">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Write step content</span>
+        </div>
+        <div class="toc-item toc-item--nested-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-a">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Add images and videos</span>
+        </div>
+        <div class="toc-item toc-item--hl-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-a">
+          <span class="toc-item-text">Content Block Types</span>
+        </div>
+        <div class="toc-item toc-item--hm-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-a">
+          <span class="toc-item-text">Text and rich formatting</span>
+        </div>
+        <div class="toc-item toc-item--hm-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-a">
+          <span class="toc-item-text">Embedded media</span>
+        </div>
+        <!-- Step-branch B: Set Up Conditions (collapsed, child of step 2) -->
+        <div class="toc-item toc-item--step toc-item--step-branch toc-item--collapsed" role="listitem" style="display:none" data-panel="panel-step2-branch-b">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Set Up Conditions</span>
+        </div>
+        <div class="toc-item toc-item--nested-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-b">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Add branching logic</span>
+        </div>
+        <div class="toc-item toc-item--nested-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-b">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Configure answer options</span>
+        </div>
+        <div class="toc-item toc-item--hl-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-b">
+          <span class="toc-item-text">Branching Options</span>
+        </div>
+        <div class="toc-item toc-item--hm-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-b">
+          <span class="toc-item-text">Single choice answer</span>
+        </div>
+        <div class="toc-item toc-item--hm-branch" role="listitem" style="display:none" data-panel="panel-step2-branch-b">
+          <span class="toc-item-text">Multiple conditions</span>
+        </div>
+
+        <!-- ── Step 3: Customize Appearance (collapsed, has inner steps) ── -->
+        <div class="toc-item toc-item--step toc-item--collapsed" role="listitem" data-panel="panel-step3">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Customize Appearance</span>
+        </div>
+        <!-- Inner step A: Choose a Theme -->
+        <div class="toc-item toc-item--step toc-item--step-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Choose a Theme</span>
+        </div>
+        <div class="toc-item toc-item--nested-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Select a colour palette</span>
+        </div>
+        <div class="toc-item toc-item--nested-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Upload brand assets</span>
+        </div>
+        <div class="toc-item toc-item--hl-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-item-text">Theme Options</span>
+        </div>
+        <div class="toc-item toc-item--hm-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-item-text">Light and dark mode</span>
+        </div>
+        <div class="toc-item toc-item--hm-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-item-text">Custom CSS overrides</span>
+        </div>
+        <!-- Inner step B: Configure Layout -->
+        <div class="toc-item toc-item--step toc-item--step-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Configure Layout</span>
+        </div>
+        <div class="toc-item toc-item--nested-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Set widget position</span>
+        </div>
+        <div class="toc-item toc-item--nested-inner" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Adjust step transitions</span>
+        </div>
+        <div class="toc-item toc-item--nested" role="listitem" style="display:none" data-panel="panel-step3">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Save your changes</span>
+        </div>
+
+        <!-- ── Step 4: Configure Settings (collapsed) ── -->
+        <div class="toc-item toc-item--step toc-item--collapsed" role="listitem" data-panel="panel-step4">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Configure Settings</span>
+        </div>
+        <div class="toc-item toc-item--nested" role="listitem" style="display:none" data-panel="panel-step4">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Enable table of contents</span>
+        </div>
+        <div class="toc-item toc-item--nested" role="listitem" style="display:none" data-panel="panel-step4">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Set completion tracking</span>
+        </div>
+        <div class="toc-item toc-item--hl" role="listitem" style="display:none" data-panel="panel-step4">
+          <span class="toc-item-text">Guide Settings</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" style="display:none" data-panel="panel-step4">
+          <span class="toc-item-text">Language options</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" style="display:none" data-panel="panel-step4">
+          <span class="toc-item-text">Access controls</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" style="display:none" data-panel="panel-step4">
+          <span class="toc-item-text">Analytics tracking</span>
+        </div>
+
+        <!-- ── Step 5: Publish and Share (collapsed) ── -->
+        <div class="toc-item toc-item--step toc-item--collapsed" role="listitem" data-panel="panel-step5">
+          <span class="toc-item-icon toc-item-icon--triangle">
+            <svg width="6" height="4" viewBox="0 0 6 4" fill="none" aria-hidden="true">
+              <path class="toc-triangle-icon" fill-rule="evenodd" clip-rule="evenodd" d="M2.79961 3.89888L0.0830058 0.58938C-0.0276686 0.454551 -0.0276686 0.23595 0.0830058 0.101122C0.136154 0.0363746 0.208238 0 0.283399 0H5.7166C5.87312 0 6 0.154574 6 0.345251C6 0.436817 5.97014 0.524633 5.91699 0.58938L3.20039 3.89888C3.08972 4.03371 2.91028 4.03371 2.79961 3.89888Z"/>
+            </svg>
+          </span>
+          <span class="toc-item-text toc-item-text--step">Publish and Share</span>
+        </div>
+        <div class="toc-item toc-item--nested" role="listitem" style="display:none" data-panel="panel-step5">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Publish your guide</span>
+        </div>
+        <div class="toc-item toc-item--nested" role="listitem" style="display:none" data-panel="panel-step5">
+          <span class="toc-nested-bullet">•</span>
+          <span class="toc-item-text">Copy the share link</span>
+        </div>
+        <div class="toc-item toc-item--hl" role="listitem" style="display:none" data-panel="panel-step5">
+          <span class="toc-item-text">Distribution Channels</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" style="display:none" data-panel="panel-step5">
+          <span class="toc-item-text">Embed in your website</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" style="display:none" data-panel="panel-step5">
+          <span class="toc-item-text">Add to knowledge base</span>
+        </div>
+        <div class="toc-item toc-item--hm" role="listitem" style="display:none" data-panel="panel-step5">
+          <span class="toc-item-text">Share via direct link</span>
+        </div>
+
+      </div>
+
+    </nav>
+
+    <!-- CONTENT AREA -->
+    <main class="content-area" aria-label="Guide content">
+
+      <!-- Guide overview: title + HL/HM/body content + step buttons for all 5 steps -->
+      <div class="content-panel content-panel--active" id="panel-overview">
+        <h1 class="content-h1">Getting Started with Stonly</h1>
+        <p class="content-hl">What you will learn</p>
+        <p class="content-hm">Setting up your first guide</p>
+        <p class="content-hm--bold">Building and publishing content</p>
+        <p class="content-p">Follow each step in order or jump directly to any section using the table of contents on the left.</p>
+        <div class="content-choices">
+          <button class="choice-btn" onclick="showPanel('panel-step1-choose')">Create Your Guide</button>
+          <button class="choice-btn" onclick="showPanel('panel-step2-decision')">Build Your Content</button>
+          <button class="choice-btn" onclick="showPanel('panel-step3')">Customize Appearance</button>
+          <button class="choice-btn" onclick="showPanel('panel-step4')">Configure Settings</button>
+          <button class="choice-btn" onclick="showPanel('panel-step5')">Publish and Share</button>
+        </div>
+      </div>
+
+      <!-- Step 1 / bullet 1: Choose a Guide Type -->
+      <div class="content-panel" id="panel-step1-choose">
+        <h1 class="content-h1">Choose a Guide Type</h1>
+        <p class="content-hl">Available Templates</p>
+        <p class="content-hm">Step-by-step walkthrough</p>
+        <p class="content-hm--bold">Decision tree</p>
+        <p class="content-p">Stonly supports several guide formats. Step-by-step walkthroughs are great for linear onboarding flows. Decision trees let readers branch through different paths based on their answers.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-overview')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1 / bullet 2: Name and Describe Your Guide -->
+      <div class="content-panel" id="panel-step1-name">
+        <h1 class="content-h1">Name and Describe Your Guide</h1>
+        <p class="content-hl">Guide Identity</p>
+        <p class="content-hm">Internal name vs. public title</p>
+        <p class="content-hm--bold">Description and tags</p>
+        <p class="content-p">Give your guide a clear, searchable name. The description helps readers understand what the guide covers before they start — keep it to one or two sentences.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-step1-choose')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 1 / bullet 3: Save and Continue -->
+      <div class="content-panel" id="panel-step1-save">
+        <h1 class="content-h1">Save and Continue</h1>
+        <p class="content-hl">Before You Move On</p>
+        <p class="content-hm">Auto-save vs. manual save</p>
+        <p class="content-hm--bold">Publish vs. draft</p>
+        <p class="content-p">Your guide is saved automatically as you work. When you're ready to move to the next section, click Continue — your progress is preserved and you can always come back.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-step1-choose')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Branch decision — title = branch node label, choices = step-branches -->
+      <div class="content-panel" id="panel-step2-decision">
+        <h1 class="content-h1">How do you want to build?</h1>
+        <p class="content-p">Choose how you want to structure the content of this step. Each path gives you different tools for organising what your readers see.</p>
+        <div class="content-choices">
+          <button class="choice-btn" onclick="selectBranchA()">Add Steps &amp; Text</button>
+          <button class="choice-btn" onclick="selectBranchB()">Set Up Conditions</button>
+        </div>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-overview')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 Branch A: Add Steps & Text -->
+      <div class="content-panel" id="panel-step2-branch-a">
+        <h1 class="content-h1">Add Steps &amp; Text</h1>
+        <p class="content-hl">Content Block Types</p>
+        <p class="content-hm">Text and rich formatting</p>
+        <p class="content-hm--bold">Embedded media</p>
+        <p class="content-p">Build each step with a title, body text, and optional images or video. Keep steps focused — one clear action or concept per screen works best.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-step2-decision')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 Branch B: Set Up Conditions -->
+      <div class="content-panel" id="panel-step2-branch-b">
+        <h1 class="content-h1">Set Up Conditions</h1>
+        <p class="content-hl">Branching Options</p>
+        <p class="content-hm">Single choice answer</p>
+        <p class="content-hm--bold">Multiple conditions</p>
+        <p class="content-p">Add answer choices to any step to create branching paths. Each choice routes the reader to a different step, letting you build a fully personalised experience.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-step2-decision')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 3 / first bullet: Select a Colour Palette -->
+      <div class="content-panel" id="panel-step3">
+        <h1 class="content-h1">Select a Colour Palette</h1>
+        <p class="content-hl">Theme Options</p>
+        <p class="content-hm">Light and dark mode</p>
+        <p class="content-hm--bold">Custom CSS overrides</p>
+        <p class="content-p">Pick a primary colour and background to match your brand. Stonly generates a full palette automatically — or you can override individual values with custom CSS.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-overview')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 4 / first bullet: Enable Table of Contents -->
+      <div class="content-panel" id="panel-step4">
+        <h1 class="content-h1">Enable Table of Contents</h1>
+        <p class="content-hl">Guide Settings</p>
+        <p class="content-hm">Language options</p>
+        <p class="content-hm--bold">Access controls</p>
+        <p class="content-p">The table of contents gives readers a persistent overview of your guide. Enable it for any guide with more than five steps — completion rates improve significantly.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-overview')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 5 / first bullet: Publish Your Guide -->
+      <div class="content-panel" id="panel-step5">
+        <h1 class="content-h1">Publish Your Guide</h1>
+        <p class="content-hl">Distribution Channels</p>
+        <p class="content-hm">Embed in your website</p>
+        <p class="content-hm--bold">Share via direct link</p>
+        <p class="content-p">When you publish, Stonly makes your guide live and generates a shareable URL. You can embed it as a widget, add it to your knowledge base, or share the link directly.</p>
+        <div class="content-back">
+          <button class="content-back-btn" onclick="showPanel('panel-overview')" aria-label="Back">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M10 13L5 8L10 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+
+  <!-- ═══════════════════════════════════════
+       BOTTOM BAR
+  ═══════════════════════════════════════ -->
+  <footer class="bottom-bar">
+
+    <!-- Language selector -->
+    <button class="icon-btn" title="Language" aria-label="Select language">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.3" stroke="#706D84" stroke-width="1.4"/>
+        <ellipse cx="8" cy="8" rx="2.7" ry="6.3" stroke="#706D84" stroke-width="1.4"/>
+        <line x1="1.8" y1="8" x2="14.2" y2="8" stroke="#706D84" stroke-width="1.3" stroke-linecap="round"/>
+        <path d="M2.8 5.2H13.2M2.8 10.8H13.2" stroke="#706D84" stroke-width="1.2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div class="bottom-spacer"></div>
+
+    <!-- Text-to-speech -->
+    <button class="icon-btn" title="Text to speech" aria-label="Text to speech">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M2.5 6.2H5L8.5 3.2V12.8L5 9.8H2.5C2.22 9.8 2 9.58 2 9.3V6.7C2 6.42 2.22 6.2 2.5 6.2Z" stroke="#706D84" stroke-width="1.4" stroke-linejoin="round"/>
+        <path d="M11 5.5C11.8 6.3 12.2 7.1 12.2 8C12.2 8.9 11.8 9.7 11 10.5" stroke="#706D84" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M12.6 3.6C14 5 14.6 6.5 14.6 8C14.6 9.5 14 11 12.6 12.4" stroke="#706D84" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <!-- Flag / Report -->
+    <button class="icon-btn" title="Report an issue" aria-label="Report an issue">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <line x1="4" y1="2" x2="4" y2="14" stroke="#706D84" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M4 2.8H12.4L10.1 6.4L12.4 10H4" stroke="#706D84" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <!-- Edit / Pencil -->
+    <button class="icon-btn" title="Edit guide" aria-label="Edit guide">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M10.8 2.8L13.2 5.2L5.8 12.6L3 13L3.4 10.2L10.8 2.8Z" stroke="#706D84" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M9.4 4.2L11.8 6.6" stroke="#706D84" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+  </footer>
+
+  <script>
+    (function () {
+
+      // ── Child-of-* predicates ──────────────────────────────────────────
+      function isChildOfRoot(el) {
+        return el && (
+          el.classList.contains('toc-item--nested') ||
+          el.classList.contains('toc-item--hl') ||
+          el.classList.contains('toc-item--hm') ||
+          el.classList.contains('toc-item--step-inner') ||
+          el.classList.contains('toc-item--nested-inner') ||
+          el.classList.contains('toc-item--hl-inner') ||
+          el.classList.contains('toc-item--hm-inner') ||
+          el.classList.contains('toc-item--branch-node') ||
+          el.classList.contains('toc-item--step-branch') ||
+          el.classList.contains('toc-item--nested-branch') ||
+          el.classList.contains('toc-item--hl-branch') ||
+          el.classList.contains('toc-item--hm-branch')
+        );
+      }
+
+      function isChildOfInner(el) {
+        return el && (
+          el.classList.contains('toc-item--nested-inner') ||
+          el.classList.contains('toc-item--hl-inner') ||
+          el.classList.contains('toc-item--hm-inner')
+        );
+      }
+
+      function isChildOfBranch(el) {
+        return el && (
+          el.classList.contains('toc-item--nested-branch') ||
+          el.classList.contains('toc-item--hl-branch') ||
+          el.classList.contains('toc-item--hm-branch')
+        );
+      }
+
+      // ── Content panel switching ────────────────────────────────────────
+      window.showPanel = function (id) {
+        document.querySelectorAll('.content-panel').forEach(function (p) {
+          p.classList.remove('content-panel--active');
+        });
+        var panel = document.getElementById(id);
+        if (panel) panel.classList.add('content-panel--active');
+      };
+      var showPanel = window.showPanel;
+
+      // Called from choice buttons in the branch decision panel
+      window.selectBranchA = function () {
+        showPanel('panel-step2-branch-a');
+        // Mirror active state in the TOC
+        clearAllActive();
+        document.querySelectorAll('.toc-item--step-branch').forEach(function (s, i) {
+          if (i === 0) s.classList.add('toc-item--active');
+        });
+      };
+      window.selectBranchB = function () {
+        showPanel('panel-step2-branch-b');
+        clearAllActive();
+        document.querySelectorAll('.toc-item--step-branch').forEach(function (s, i) {
+          if (i === 1) s.classList.add('toc-item--active');
+        });
+      };
+
+      // ── Step name: expand / collapse children ─────────────────────────
+      document.querySelectorAll('.toc-item--step').forEach(function (step) {
+        step.addEventListener('click', function () {
+          var isInner  = this.classList.contains('toc-item--step-inner');
+          var isBranch = this.classList.contains('toc-item--step-branch');
+          var collapsed = this.classList.toggle('toc-item--collapsed');
+          var sibling = this.nextElementSibling;
+          var skipInner  = false;
+          var skipBranch = false;
+
+          var childCheck = isBranch ? isChildOfBranch : isInner ? isChildOfInner : isChildOfRoot;
+
+          while (sibling && childCheck(sibling)) {
+            if (collapsed) {
+              sibling.style.display = 'none';
+            } else if (isBranch || isInner) {
+              // Expanding an inner or branch sub-step: show all direct children
+              sibling.style.display = '';
+            } else {
+              // Expanding a root step
+              if (sibling.classList.contains('toc-item--branch-node')) {
+                sibling.style.display = '';
+                skipBranch = false;
+              } else if (sibling.classList.contains('toc-item--step-inner')) {
+                sibling.style.display = '';
+                skipInner  = sibling.classList.contains('toc-item--collapsed');
+                skipBranch = false;
+              } else if (isChildOfInner(sibling)) {
+                if (!skipInner) sibling.style.display = '';
+              } else if (sibling.classList.contains('toc-item--step-branch')) {
+                sibling.style.display = '';
+                skipBranch = sibling.classList.contains('toc-item--collapsed');
+                skipInner  = false;
+              } else if (isChildOfBranch(sibling)) {
+                if (!skipBranch) sibling.style.display = '';
+              } else {
+                // plain nested / hl / hm
+                skipInner  = false;
+                skipBranch = false;
+                sibling.style.display = '';
+              }
+            }
+            sibling = sibling.nextElementSibling;
+          }
+
+          // Switch content panel on click (only when expanding)
+          if (!collapsed) {
+            var panelId = this.dataset.panel;
+            if (panelId) showPanel(panelId);
+          }
+        });
+      });
+
+      // ── Toggle expand / collapse all ───────────────────────────────────
+      document.getElementById('btn-toggle-all').addEventListener('click', function () {
+        var expanding = this.dataset.expanded === 'false';
+        var ALL_CHILDREN =
+          '.toc-item--nested, .toc-item--hl, .toc-item--hm, ' +
+          '.toc-item--step-inner, .toc-item--nested-inner, .toc-item--hl-inner, .toc-item--hm-inner, ' +
+          '.toc-item--branch-node, .toc-item--step-branch, ' +
+          '.toc-item--nested-branch, .toc-item--hl-branch, .toc-item--hm-branch';
+
+        if (expanding) {
+          document.querySelectorAll('.toc-item--step').forEach(function (s) {
+            s.classList.remove('toc-item--collapsed');
+            s.style.display = '';
+          });
+          document.querySelectorAll(ALL_CHILDREN).forEach(function (el) {
+            el.style.display = '';
+          });
+        } else {
+          document.querySelectorAll('.toc-item--step').forEach(function (s) {
+            s.classList.add('toc-item--collapsed');
+            if (s.classList.contains('toc-item--step-inner') ||
+                s.classList.contains('toc-item--step-branch')) {
+              s.style.display = 'none';
+            }
+          });
+          document.querySelectorAll(ALL_CHILDREN).forEach(function (el) {
+            el.style.display = 'none';
+          });
+        }
+        this.dataset.expanded = expanding ? 'true' : 'false';
+        this.setAttribute('aria-label', expanding ? 'Collapse all' : 'Expand all');
+        document.getElementById('toggle-tooltip').textContent = expanding ? 'Collapse all' : 'Expand all';
+      });
+
+      // ── Shared helpers ─────────────────────────────────────────────────
+      function clearAllActive() {
+        document.querySelectorAll('.toc-item--active')
+          .forEach(function (el) { el.classList.remove('toc-item--active'); });
+      }
+
+      // ── Guide title ────────────────────────────────────────────────────
+      document.querySelectorAll('.toc-item--guide').forEach(function (guide) {
+        guide.addEventListener('click', function () {
+          clearAllActive();
+          this.classList.add('toc-item--active');
+          var panelId = this.dataset.panel;
+          if (panelId) showPanel(panelId);
+        });
+      });
+
+      // ── Branch node (Y-icon decision point) ────────────────────────────
+      document.querySelectorAll('.toc-item--branch-node').forEach(function (node) {
+        node.addEventListener('click', function () {
+          clearAllActive();
+          this.classList.add('toc-item--active');
+          // Also activate the root step above this node
+          var prev = this.previousElementSibling;
+          while (prev) {
+            if (prev.classList.contains('toc-item--step') &&
+                !prev.classList.contains('toc-item--step-inner') &&
+                !prev.classList.contains('toc-item--step-branch')) {
+              prev.classList.add('toc-item--active');
+              break;
+            }
+            prev = prev.previousElementSibling;
+          }
+          var panelId = this.dataset.panel;
+          if (panelId) showPanel(panelId);
+        });
+      });
+
+      // ── Clickable leaf / header items at every depth ───────────────────
+      var CLICKABLE =
+        '.toc-item--nested, .toc-item--hl, .toc-item--hm, ' +
+        '.toc-item--nested-inner, .toc-item--hl-inner, .toc-item--hm-inner, ' +
+        '.toc-item--nested-branch, .toc-item--hl-branch, .toc-item--hm-branch';
+      document.querySelectorAll(CLICKABLE).forEach(function (item) {
+        item.addEventListener('click', function () {
+          clearAllActive();
+          this.classList.add('toc-item--active');
+
+          // Activate the nearest preceding step (any kind)
+          var prev = this.previousElementSibling;
+          while (prev) {
+            if (prev.classList.contains('toc-item--step')) {
+              prev.classList.add('toc-item--active');
+              break;
+            }
+            prev = prev.previousElementSibling;
+          }
+
+          var panelId = this.dataset.panel;
+          if (panelId) showPanel(panelId);
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>
