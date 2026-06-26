@@ -627,6 +627,46 @@
       border-color: #848296;
     }
     .icon-btn svg { display: block; }
+
+    /* ── Prototype scenario toggles ─────────────────────── */
+    .proto-toggles {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: 8px;
+    }
+    .proto-toggle {
+      display: inline-flex;
+    }
+    .proto-tab {
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 500;
+      color: #706D84;
+      background: #fff;
+      border: 1px solid #C1C0CB;
+      cursor: pointer;
+      line-height: 18px;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s, border-color 0.12s;
+    }
+    .proto-tab:first-child {
+      border-radius: 10px 0 0 10px;
+      border-right: none;
+    }
+    .proto-tab:last-child {
+      border-radius: 0 10px 10px 0;
+    }
+    .proto-tab--active {
+      background: #F3F3F5;
+      color: #1C1A24;
+      font-weight: 600;
+      border-color: #848296;
+    }
+    .proto-tab:not(.proto-tab--active):hover {
+      background: #F7F7F9;
+    }
   </style>
 </head>
 <body>
@@ -1157,6 +1197,18 @@
       </svg>
     </button>
 
+    <!-- Prototype scenario toggles -->
+    <div class="proto-toggles">
+      <div class="proto-toggle" id="proto-type" role="group" aria-label="Guide type">
+        <button class="proto-tab proto-tab--active" data-value="imported" aria-pressed="true">Imported</button>
+        <button class="proto-tab" data-value="manual" aria-pressed="false">Manual</button>
+      </div>
+      <div class="proto-toggle" id="proto-version" role="group" aria-label="Version">
+        <button class="proto-tab proto-tab--active" data-value="1" aria-pressed="true">Version 1</button>
+        <button class="proto-tab" data-value="2" aria-pressed="false">Version 2</button>
+      </div>
+    </div>
+
     <div class="bottom-spacer"></div>
 
     <!-- Text-to-speech -->
@@ -1396,6 +1448,21 @@
 
           var panelId = this.dataset.panel;
           if (panelId) showPanel(panelId);
+        });
+      });
+
+      // ── Prototype scenario toggles ─────────────────────────────────────
+      document.querySelectorAll('.proto-toggle').forEach(function (group) {
+        group.querySelectorAll('.proto-tab').forEach(function (tab) {
+          tab.addEventListener('click', function () {
+            group.querySelectorAll('.proto-tab').forEach(function (t) {
+              t.classList.remove('proto-tab--active');
+              t.setAttribute('aria-pressed', 'false');
+            });
+            this.classList.add('proto-tab--active');
+            this.setAttribute('aria-pressed', 'true');
+            // Future: update TOC content based on active type + version
+          });
         });
       });
 
